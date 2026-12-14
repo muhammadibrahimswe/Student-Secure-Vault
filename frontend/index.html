@@ -1,0 +1,860 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Secure Student Vault</title>
+  <link rel="stylesheet" href="/css/style.css" />
+</head>
+<body>
+  <!-- Slow organic multi-color aurora lights behind frosted glass -->
+  <div class="bg-aurora" aria-hidden="true">
+    <div class="bg-orb bg-orb--cyan"></div>
+    <div class="bg-orb bg-orb--indigo"></div>
+    <div class="bg-orb bg-orb--emerald"></div>
+    <div class="bg-orb bg-orb--magenta"></div>
+  </div>
+  <div class="bg-glass-veil" aria-hidden="true"></div>
+  <svg class="bg-mesh" aria-hidden="true">
+    <defs>
+      <pattern id="vault-grid" width="44" height="44" patternUnits="userSpaceOnUse">
+        <path d="M 44 0 L 0 0 0 44" fill="none" stroke="rgba(148,163,184,0.05)" stroke-width="1" />
+        <circle cx="0" cy="0" r="1.2" fill="rgba(56,189,248,0.12)" />
+      </pattern>
+    </defs>
+    <rect width="100%" height="100%" fill="url(#vault-grid)" />
+  </svg>
+
+  <!-- Impactful Animated SVG Action HUD -->
+  <div id="action-fx" class="action-fx is-hidden" aria-live="polite">
+    <div id="action-fx-icon" class="action-fx__icon"></div>
+    <div class="action-fx__text">
+      <strong id="action-fx-title">Action Complete</strong>
+      <span id="action-fx-sub" class="muted small"></span>
+    </div>
+  </div>
+
+  <!-- Toast notification stack -->
+  <div id="toast-container" class="toast-container"></div>
+
+  <!-- Floating Dynamic Share Dropdown -->
+  <div id="share-dropdown" class="share-menu is-hidden" role="menu">
+    <button id="share-app-btn" class="share-menu__item" type="button" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <circle class="svg-pulse-dot" cx="18" cy="5" r="2.8"></circle>
+        <circle class="svg-pulse-dot" cx="6" cy="12" r="2.8"></circle>
+        <circle class="svg-pulse-dot" cx="18" cy="19" r="2.8"></circle>
+        <path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"></path>
+      </svg>
+      <div>
+        <strong>Share with App</strong>
+        <span class="muted small">Copy &amp; send via any app (all types)</span>
+      </div>
+    </button>
+    <button id="share-export-btn" class="share-menu__item" type="button" role="menuitem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+        <path d="M12 4v11m0 0-4-4m4 4 4-4" stroke-linecap="round" stroke-linejoin="round"></path>
+        <path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"></path>
+      </svg>
+      <div>
+        <strong>Export Copy</strong>
+        <span class="muted small">Download original decrypted file</span>
+      </div>
+    </button>
+  </div>
+
+  <!-- =========================================================
+       VIEW 1: AUTHENTICATION (Login & Register)
+       ========================================================= -->
+  <main id="auth-view" class="auth-shell">
+    <section class="auth-card animate-enter">
+      <div class="brand">
+        <div class="brand__svg-wrap" aria-hidden="true">
+          <svg class="vault-hero-svg" viewBox="0 0 80 80" fill="none">
+            <circle class="svg-orbit" cx="40" cy="40" r="35" stroke="currentColor" stroke-width="1.2" stroke-dasharray="5 5" opacity="0.45" />
+            <circle class="svg-orbit-rev" cx="40" cy="40" r="28" stroke="#6366f1" stroke-width="1" stroke-dasharray="14 8" opacity="0.55" />
+            <rect class="svg-draw" x="26" y="36" width="28" height="20" rx="5" stroke="currentColor" stroke-width="2" />
+            <path class="svg-draw" d="M32 36V29a8 8 0 0 1 16 0v7" stroke="currentColor" stroke-width="2" stroke-linecap="round" />
+            <circle class="svg-pulse-dot" cx="40" cy="46" r="2.6" fill="currentColor" />
+          </svg>
+        </div>
+        <h1 class="brand__title">Secure Vault</h1>
+        <p class="brand__subtitle">Argon2id &amp; XChaCha20-Poly1305 Encrypted Storage</p>
+      </div>
+
+      <div class="tabs" role="tablist">
+        <button class="tabs__btn is-active" data-auth-tab="login" type="button">Sign In</button>
+        <button class="tabs__btn" data-auth-tab="register" type="button">Create Account</button>
+      </div>
+
+      <form id="login-form" class="form">
+        <div class="field">
+          <label for="login-username">Username</label>
+          <input id="login-username" type="text" placeholder="Enter username" required autocomplete="username" />
+        </div>
+        <div class="field">
+          <label for="login-password">Vault Password</label>
+          <input id="login-password" type="password" placeholder="Enter password" required autocomplete="current-password" />
+        </div>
+        <button class="btn btn--primary btn--full" type="submit">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+            <path d="M8 11V7a4 4 0 0 1 7.6-1.7"></path>
+          </svg>
+          <span>Unlock Vault</span>
+        </button>
+      </form>
+
+      <form id="register-form" class="form is-hidden">
+        <div class="field">
+          <label for="reg-username">Username</label>
+          <input id="reg-username" type="text" placeholder="Letters, numbers, _ or -" required />
+        </div>
+        <div class="field">
+          <label for="reg-fullname">Full Name</label>
+          <input id="reg-fullname" type="text" placeholder="Your display name" required />
+        </div>
+        <div class="field">
+          <label for="reg-password">Password (min 6 characters)</label>
+          <input id="reg-password" type="password" placeholder="Create strong password" minlength="6" required />
+        </div>
+        <div class="field">
+          <label for="reg-confirm">Confirm Password</label>
+          <input id="reg-confirm" type="password" placeholder="Repeat password" minlength="6" required />
+        </div>
+        <button class="btn btn--primary btn--full" type="submit">
+          <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path>
+          </svg>
+          <span>Create Encrypted Vault</span>
+        </button>
+      </form>
+
+      <!-- Live Auth SVG Architecture Strip -->
+      <div class="auth-svg-strip" aria-hidden="true">
+        <svg viewBox="0 0 340 48" fill="none">
+          <rect x="4" y="8" width="76" height="32" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+          <text x="42" y="27" text-anchor="middle" fill="#cbd5e1" font-size="9.5" font-weight="600">Pass + Salt</text>
+          <path class="svg-flow-line" d="M84 24 H126" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+          <circle class="svg-packet-sm" cx="105" cy="24" r="2.8" fill="#38bdf8" />
+          <rect x="130" y="6" width="84" height="36" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+          <text x="172" y="23" text-anchor="middle" fill="#38bdf8" font-size="9.5" font-weight="600">Argon2id</text>
+          <text x="172" y="35" text-anchor="middle" fill="#94a3b8" font-size="8">crypto_pwhash</text>
+          <path class="svg-flow-line" d="M218 24 H258" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+          <circle class="svg-packet-sm svg-packet--delay" cx="238" cy="24" r="2.8" fill="#34d399" />
+          <rect x="262" y="8" width="74" height="32" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+          <text x="299" y="27" text-anchor="middle" fill="#34d399" font-size="9.5" font-weight="600">256-bit Key</text>
+        </svg>
+      </div>
+    </section>
+  </main>
+
+  <!-- =========================================================
+       VIEW 2: FLOATING LEFT SIDEBAR (Dashboard + About Only)
+       ========================================================= -->
+  <div id="dashboard-view" class="workspace is-hidden">
+    <aside class="sidebar animate-enter" aria-label="Primary navigation">
+      <div class="sidebar__brand">
+        <svg class="sidebar__logo-svg" viewBox="0 0 36 36" fill="none" aria-hidden="true">
+          <circle class="svg-orbit" cx="18" cy="18" r="15" stroke="currentColor" stroke-width="1.4" stroke-dasharray="4 4" opacity="0.6" />
+          <rect x="11" y="16" width="14" height="10" rx="2.5" stroke="currentColor" stroke-width="1.8" />
+          <path d="M14 16v-3a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" />
+          <circle class="svg-pulse-dot" cx="18" cy="21" r="1.4" fill="currentColor" />
+        </svg>
+        <div>
+          <span class="sidebar__title">Secure Vault</span>
+          <span class="sidebar__tag">v2.0 Encrypted</span>
+        </div>
+      </div>
+
+      <div class="sidebar__user">
+        <span class="status-dot"></span>
+        <div class="sidebar__user-text">
+          <strong id="user-greeting">User</strong>
+          <span id="user-handle" class="muted small">@session</span>
+        </div>
+      </div>
+
+      <!-- Minimal Navigation: Dashboard & About Only -->
+      <nav class="sidebar__nav">
+        <button class="nav-item is-active" data-view="dashboard" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <rect x="3" y="3" width="7" height="7" rx="1.8"></rect>
+            <rect x="14" y="3" width="7" height="7" rx="1.8"></rect>
+            <rect x="3" y="14" width="7" height="7" rx="1.8"></rect>
+            <rect x="14" y="14" width="7" height="7" rx="1.8"></rect>
+          </svg>
+          <span>Dashboard</span>
+        </button>
+
+        <button class="nav-item" data-view="about" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <circle cx="12" cy="12" r="9"></circle>
+            <path d="M12 11v5"></path>
+            <circle cx="12" cy="7.5" r="0.8" fill="currentColor"></circle>
+          </svg>
+          <span>About</span>
+        </button>
+      </nav>
+
+      <!-- Live Sidebar Encryption Card -->
+      <div class="sidebar__shield">
+        <svg class="sidebar__shield-svg" viewBox="0 0 44 44" fill="none" aria-hidden="true">
+          <circle class="svg-orbit" cx="22" cy="22" r="19" stroke="rgba(56,189,248,0.4)" stroke-width="1.2" stroke-dasharray="4 4" />
+          <path d="M22 9l9 3.8v6.2c0 5.6-3.8 10.2-9 12.5-5.2-2.3-9-6.9-9-12.5v-6.2L22 9z" stroke="#38bdf8" stroke-width="1.7" fill="rgba(56,189,248,0.08)" />
+          <path class="svg-draw" d="M18.5 21.5l2.4 2.4 4.8-5" stroke="#34d399" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round" />
+        </svg>
+        <div>
+          <strong>AEAD Active</strong>
+          <span class="muted small">Argon2id + XChaCha20</span>
+        </div>
+      </div>
+
+      <div class="sidebar__footer">
+        <button id="logout-btn" class="btn btn--ghost btn--full" type="button">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
+            <path d="M16 17l5-5-5-5"></path>
+            <path d="M21 12H9"></path>
+          </svg>
+          <span>Lock &amp; Sign Out</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Main Content Area -->
+    <main class="main-content">
+      <!-- =====================================================
+           VIEW A: DASHBOARD (Overview + 5 Horizontal Menu Buttons + Dynamic Stage)
+           ===================================================== -->
+      <section id="view-dashboard" class="panel animate-enter">
+        <div class="panel__header">
+          <div>
+            <h2>Vault Dashboard</h2>
+            <p class="muted">Real-time overview of your Argon2id &amp; XChaCha20-Poly1305 encrypted locker.</p>
+          </div>
+          <div class="header-actions">
+            <button id="verify-integrity-btn" class="btn btn--ghost" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path>
+                <path d="M9.5 12.2l1.8 1.8 3.5-3.6" stroke-linecap="round" stroke-linejoin="round"></path>
+              </svg>
+              <span>Verify Integrity</span>
+            </button>
+            <button class="btn btn--primary" data-dash-tab="import" type="button">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                <path d="M12 5v14M5 12h14" stroke-linecap="round"></path>
+              </svg>
+              <span>Encrypt New File</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- 4 Live Stat Cards -->
+        <div class="stats-grid">
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Encrypted Files</span>
+              <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+                <path d="M14 2v6h6"></path>
+              </svg>
+            </div>
+            <strong id="stat-files" class="stat-card__value">0</strong>
+            <span class="muted small">Random unreadable vault IDs</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Protected Storage</span>
+              <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path>
+              </svg>
+            </div>
+            <strong id="stat-size" class="stat-card__value">0 B</strong>
+            <span class="muted small">Authenticated in chunks</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Top Category</span>
+              <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"></path>
+                <circle cx="7" cy="7" r="1.2" fill="currentColor"></circle>
+              </svg>
+            </div>
+            <strong id="stat-top-cat" class="stat-card__value">N/A</strong>
+            <span class="muted small">Most active collection</span>
+          </article>
+
+          <article class="stat-card">
+            <div class="stat-card__top">
+              <span class="stat-card__label">Categories</span>
+              <svg class="stat-svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+                <rect x="3" y="4" width="18" height="4" rx="1"></rect>
+                <rect x="3" y="10" width="12" height="4" rx="1"></rect>
+                <rect x="3" y="16" width="15" height="4" rx="1"></rect>
+              </svg>
+            </div>
+            <strong id="stat-cat-count" class="stat-card__value">0</strong>
+            <span class="muted small">Custom vault labels</span>
+          </article>
+        </div>
+
+        <!-- Animated Encryption Pipeline -->
+        <div class="pipeline-card">
+          <div class="pipeline-card__text">
+            <h3>Zero-Leak Vault Architecture</h3>
+            <p class="muted small">
+              Every file and metadata record is encrypted in RAM before touching disk. Original filenames are never stored in plaintext.
+            </p>
+          </div>
+          <svg class="pipeline-svg" viewBox="0 0 420 92" fill="none" aria-hidden="true">
+            <rect x="8" y="20" width="90" height="52" rx="10" stroke="rgba(148,163,184,0.35)" stroke-width="1.3" fill="rgba(15,23,42,0.7)" />
+            <text x="53" y="43" text-anchor="middle" fill="#f1f5f9" font-size="11" font-weight="600">Plain File</text>
+            <text x="53" y="59" text-anchor="middle" fill="#94a3b8" font-size="9">In Memory</text>
+
+            <path class="svg-flow-line" d="M102 46 H162" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" />
+            <circle class="svg-packet" cx="132" cy="46" r="3.5" fill="#38bdf8" />
+
+            <rect x="166" y="14" width="102" height="64" rx="12" stroke="#38bdf8" stroke-width="1.5" fill="rgba(56,189,248,0.08)" />
+            <text x="217" y="40" text-anchor="middle" fill="#38bdf8" font-size="11" font-weight="600">libsodium</text>
+            <text x="217" y="55" text-anchor="middle" fill="#cbd5e1" font-size="9">Argon2id +</text>
+            <text x="217" y="67" text-anchor="middle" fill="#cbd5e1" font-size="9">XChaCha20-Poly1305</text>
+
+            <path class="svg-flow-line" d="M272 46 H318" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6" />
+            <circle class="svg-packet svg-packet--delay" cx="295" cy="46" r="3.5" fill="#34d399" />
+
+            <rect x="322" y="20" width="90" height="52" rx="10" stroke="#34d399" stroke-width="1.4" fill="rgba(52,211,153,0.08)" />
+            <text x="367" y="43" text-anchor="middle" fill="#34d399" font-size="11" font-weight="600">*.vlt + .meta</text>
+            <text x="367" y="59" text-anchor="middle" fill="#94a3b8" font-size="9">Random Hex ID</text>
+          </svg>
+        </div>
+
+        <!-- 5 HORIZONTALLY ALIGNED DASHBOARD MENU BUTTONS -->
+        <div class="dash-tabs" role="tablist" aria-label="Dashboard tools">
+          <button class="dash-tab is-active" data-dash-tab="files" type="button" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7-10-7-10-7z"></path>
+              <circle cx="12" cy="12" r="3"></circle>
+            </svg>
+            <span>Browse &amp; View Vault's Files</span>
+          </button>
+
+          <button class="dash-tab" data-dash-tab="import" type="button" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round"></path>
+              <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round"></path>
+            </svg>
+            <span>Import &amp; Encrypt</span>
+          </button>
+
+          <button class="dash-tab" data-dash-tab="history" type="button" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <circle cx="12" cy="12" r="9"></circle>
+              <path d="M12 7v5l3 2" stroke-linecap="round"></path>
+            </svg>
+            <span>Activity History</span>
+          </button>
+
+          <button class="dash-tab" data-dash-tab="categories" type="button" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M20.6 13.4l-7.2 7.2a2 2 0 0 1-2.8 0L2 12V2h10l8.6 8.6a2 2 0 0 1 0 2.8z"></path>
+              <circle cx="7" cy="7" r="1.2" fill="currentColor"></circle>
+            </svg>
+            <span>Categories</span>
+          </button>
+
+          <button class="dash-tab" data-dash-tab="security" type="button" role="tab">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8">
+              <path d="M12 3l7 3v5c0 4.5-3 8.2-7 10-4-1.8-7-5.5-7-10V6l7-3z"></path>
+              <path d="M9.5 12.2l1.7 1.7 3.5-3.6"></path>
+            </svg>
+            <span>Change Password</span>
+          </button>
+        </div>
+
+        <!-- DYNAMIC ANIMATED STAGE RIGHT BELOW THE HORIZONTAL BUTTONS -->
+        <div class="dash-stage">
+          <!-- Sub-Panel 1: Browse & View Vault's Files -->
+          <div id="sub-files" class="stage-pane">
+            <div class="stage-pane__head">
+              <div>
+                <h3>Browse &amp; View Vault's Files</h3>
+                <p class="muted small">Original filenames are decrypted in memory only while you are signed in.</p>
+              </div>
+              <div class="search-bar">
+                <select id="search-by" aria-label="Search filter">
+                  <option value="name">By Name</option>
+                  <option value="category">By Category</option>
+                  <option value="date">By Date</option>
+                </select>
+                <input id="search-query" type="search" placeholder="Search files..." />
+                <button id="search-clear-btn" class="btn btn--ghost" type="button">Reset</button>
+              </div>
+            </div>
+
+            <!-- Live Animated SVG Strip: In-Memory AEAD Verification -->
+            <div class="section-svg-strip" aria-hidden="true">
+              <div class="section-svg-strip__meta">
+                <strong>In-Memory Verified Decryption</strong>
+                <span class="muted small">Encrypted copies on disk remain untouched while previewing or sharing.</span>
+              </div>
+              <svg class="mini-pipeline-svg" viewBox="0 0 420 56" fill="none">
+                <rect x="4" y="10" width="88" height="36" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+                <text x="48" y="32" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">Vault .vlt</text>
+                <path class="svg-flow-line" d="M96 28 H144" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm" cx="120" cy="28" r="3" fill="#38bdf8" />
+                <rect x="148" y="8" width="116" height="40" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+                <text x="206" y="26" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">Poly1305 AEAD</text>
+                <text x="206" y="39" text-anchor="middle" fill="#94a3b8" font-size="8.5">Tag &amp; Order Verified</text>
+                <path class="svg-flow-line" d="M268 28 H316" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm svg-packet--delay" cx="292" cy="28" r="3" fill="#34d399" />
+                <rect x="320" y="10" width="96" height="36" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+                <text x="368" y="26" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">RAM Preview</text>
+                <text x="368" y="38" text-anchor="middle" fill="#94a3b8" font-size="8">sodium_memzero</text>
+              </svg>
+            </div>
+
+            <div id="files-empty" class="empty-state is-hidden">
+              <svg class="empty-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <path d="M10 20a4 4 0 0 1 4-4h12l4 4h20a4 4 0 0 1 4 4v22a4 4 0 0 1-4 4H14a4 4 0 0 1-4-4V20z" stroke="currentColor" stroke-width="1.8" />
+                <path class="svg-draw" d="M26 36l4 4 8-9" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <p>Your vault is currently empty. Click <strong>Import &amp; Encrypt</strong> above to store your first file.</p>
+            </div>
+
+            <div class="table-wrap">
+              <table id="files-table" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Type</th>
+                    <th>Category</th>
+                    <th>Date</th>
+                    <th>Size</th>
+                    <th class="align-right">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="files-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 2: Import & Encrypt -->
+          <div id="sub-import" class="stage-pane is-hidden">
+            <div class="stage-pane__head">
+              <div>
+                <h3>Import &amp; Encrypt File</h3>
+                <p class="muted small">Files are encrypted in chunks with XChaCha20-Poly1305 and stored under random IDs.</p>
+              </div>
+            </div>
+
+            <!-- Live Animated SVG Strip: 16 KB Chunked Encryption -->
+            <div class="section-svg-strip" aria-hidden="true">
+              <div class="section-svg-strip__meta">
+                <strong>16 KB Chunked Secretstream</strong>
+                <span class="muted small">24-byte header + per-chunk Poly1305 tag + TAG_FINAL integrity seal.</span>
+              </div>
+              <svg class="mini-pipeline-svg" viewBox="0 0 420 56" fill="none">
+                <rect x="4" y="10" width="88" height="36" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+                <text x="48" y="32" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">16KB Chunks</text>
+                <path class="svg-flow-line" d="M96 28 H144" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm" cx="120" cy="28" r="3" fill="#38bdf8" />
+                <rect x="148" y="8" width="116" height="40" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+                <text x="206" y="26" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">XChaCha20</text>
+                <text x="206" y="39" text-anchor="middle" fill="#94a3b8" font-size="8.5">+ TAG_FINAL Seal</text>
+                <path class="svg-flow-line" d="M268 28 H316" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm svg-packet--delay" cx="292" cy="28" r="3" fill="#34d399" />
+                <rect x="320" y="10" width="96" height="36" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+                <text x="368" y="26" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">128-bit ID</text>
+                <text x="368" y="38" text-anchor="middle" fill="#94a3b8" font-size="8">randombytes_buf</text>
+              </svg>
+            </div>
+
+            <div class="import-grid">
+              <div class="import-box">
+                <div class="field">
+                  <label for="import-category">Assign Category</label>
+                  <select id="import-category"></select>
+                </div>
+
+                <label id="drop-zone" class="drop-zone" for="import-file-input">
+                  <input id="import-file-input" type="file" hidden />
+                  <div id="drop-zone-icon" class="drop-zone__icon">
+                    <svg id="drop-svg-upload" class="svg-float" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9">
+                      <path d="M12 16V4m0 0-4 4m4-4 4 4" stroke-linecap="round" stroke-linejoin="round" />
+                      <path d="M4 16v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2" stroke-linecap="round" />
+                    </svg>
+                    <svg id="drop-svg-check" class="is-hidden svg-check" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+                      <path class="svg-draw" d="M5 13l4 4L19 7" stroke-linecap="round" stroke-linejoin="round" />
+                    </svg>
+                  </div>
+                  <p id="drop-zone-title" class="drop-zone__title">Drop a file here or click to browse</p>
+                  <p id="selected-file-label" class="drop-zone__sub">Any supported document, image, audio, video, or archive</p>
+                </label>
+
+                <div class="import-actions">
+                  <button id="import-submit-btn" class="btn btn--primary btn--full" type="button" disabled>
+                    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <rect x="4" y="11" width="16" height="10" rx="2"></rect>
+                      <path d="M8 11V7a4 4 0 0 1 8 0v4"></path>
+                    </svg>
+                    <span>Encrypt &amp; Store in Vault</span>
+                  </button>
+                  <button id="clear-selected-file-btn" class="btn btn--ghost is-hidden" type="button">
+                    Clear
+                  </button>
+                </div>
+              </div>
+
+              <aside class="supported-card">
+                <h4>Supported File Types &amp; Extensions</h4>
+                <p class="muted small">Only these verified extensions can be encrypted into the vault:</p>
+                <div id="supported-types-list" class="supported-list"></div>
+              </aside>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 3: Activity History -->
+          <div id="sub-history" class="stage-pane is-hidden">
+            <div class="stage-pane__head">
+              <div>
+                <h3>Activity History</h3>
+                <p class="muted small">Encrypted audit log showing timestamps of decrypted, exported, and shared files.</p>
+              </div>
+              <button id="refresh-history-btn" class="btn btn--ghost" type="button">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M3 12a9 9 0 1 0 3-6.7L3 8"></path>
+                  <path d="M3 3v5h5"></path>
+                </svg>
+                <span>Refresh</span>
+              </button>
+            </div>
+
+            <!-- Live Animated SVG Strip: Encrypted Audit Timeline -->
+            <div class="section-svg-strip" aria-hidden="true">
+              <div class="section-svg-strip__meta">
+                <strong>Encrypted Activity Audit</strong>
+                <span class="muted small">All export, share, and preview timestamps are sealed in activity.enc.</span>
+              </div>
+              <svg class="mini-pipeline-svg" viewBox="0 0 420 56" fill="none">
+                <rect x="4" y="10" width="98" height="36" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+                <text x="53" y="32" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">Export / Share</text>
+                <path class="svg-flow-line" d="M106 28 H154" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm" cx="130" cy="28" r="3" fill="#38bdf8" />
+                <rect x="158" y="8" width="106" height="40" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+                <text x="211" y="26" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">Timestamped</text>
+                <text x="211" y="39" text-anchor="middle" fill="#94a3b8" font-size="8.5">Encrypted Entry</text>
+                <path class="svg-flow-line" d="M268 28 H316" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm svg-packet--delay" cx="292" cy="28" r="3" fill="#34d399" />
+                <rect x="320" y="10" width="96" height="36" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+                <text x="368" y="32" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">activity.enc</text>
+              </svg>
+            </div>
+
+            <div id="history-empty" class="empty-state is-hidden">
+              <svg class="empty-svg" viewBox="0 0 64 64" fill="none" aria-hidden="true">
+                <circle cx="32" cy="32" r="22" stroke="currentColor" stroke-width="1.6" stroke-dasharray="5 5" />
+                <path class="svg-draw" d="M32 20v12l8 5" stroke="#38bdf8" stroke-width="2" stroke-linecap="round" />
+              </svg>
+              <p>No file activity recorded yet. View, share, or export a file to see its timestamp here.</p>
+            </div>
+
+            <div class="table-wrap">
+              <table id="history-table" class="data-table">
+                <thead>
+                  <tr>
+                    <th>Filename</th>
+                    <th>Event</th>
+                    <th>Category</th>
+                    <th>Timestamp</th>
+                    <th class="align-right">Size</th>
+                  </tr>
+                </thead>
+                <tbody id="history-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- Sub-Panel 4: Categories -->
+          <div id="sub-categories" class="stage-pane is-hidden">
+            <div class="stage-pane__head">
+              <div>
+                <h3>Manage Categories</h3>
+                <p class="muted small">Organize your encrypted files with custom labels.</p>
+              </div>
+            </div>
+
+            <!-- Live Animated SVG Strip: Encrypted Metadata Labels -->
+            <div class="section-svg-strip" aria-hidden="true">
+              <div class="section-svg-strip__meta">
+                <strong>Encrypted Category Index</strong>
+                <span class="muted small">File categories are sealed inside each encrypted .meta record.</span>
+              </div>
+              <svg class="mini-pipeline-svg" viewBox="0 0 420 56" fill="none">
+                <rect x="4" y="10" width="96" height="36" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+                <text x="52" y="32" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">Category Tag</text>
+                <path class="svg-flow-line" d="M104 28 H154" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm" cx="129" cy="28" r="3" fill="#38bdf8" />
+                <rect x="158" y="8" width="106" height="40" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+                <text x="211" y="26" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">Metadata Seal</text>
+                <text x="211" y="39" text-anchor="middle" fill="#94a3b8" font-size="8.5">Zero Plaintext</text>
+                <path class="svg-flow-line" d="M268 28 H316" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm svg-packet--delay" cx="292" cy="28" r="3" fill="#34d399" />
+                <rect x="320" y="10" width="96" height="36" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+                <text x="368" y="32" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">*.meta</text>
+              </svg>
+            </div>
+
+            <form id="add-category-form" class="inline-form">
+              <input id="new-category-input" type="text" placeholder="New category name (e.g. Research)" required />
+              <button class="btn btn--primary" type="submit">Add Category</button>
+            </form>
+
+            <div id="categories-list" class="category-pills"></div>
+          </div>
+
+          <!-- Sub-Panel 5: Change Password / Security -->
+          <div id="sub-security" class="stage-pane is-hidden">
+            <div class="stage-pane__head">
+              <div>
+                <h3>Vault Security &amp; Password</h3>
+                <p class="muted small">Changing your password generates a new random salt, derives a new Argon2id key, and re-encrypts every file and metadata record.</p>
+              </div>
+            </div>
+
+            <!-- Live Animated SVG Strip: Key Rotation Stream -->
+            <div class="section-svg-strip" aria-hidden="true">
+              <div class="section-svg-strip__meta">
+                <strong>Zero-Disk-Leak Key Rotation</strong>
+                <span class="muted small">Streams chunks from old key to new Argon2id key purely in RAM.</span>
+              </div>
+              <svg class="mini-pipeline-svg" viewBox="0 0 420 56" fill="none">
+                <rect x="4" y="10" width="88" height="36" rx="8" stroke="rgba(148,163,184,0.35)" fill="rgba(15,23,42,0.75)" />
+                <text x="48" y="32" text-anchor="middle" fill="#f1f5f9" font-size="10" font-weight="600">Old Key Pull</text>
+                <path class="svg-flow-line" d="M96 28 H144" stroke="#38bdf8" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm" cx="120" cy="28" r="3" fill="#38bdf8" />
+                <rect x="148" y="8" width="116" height="40" rx="9" stroke="#38bdf8" fill="rgba(56,189,248,0.08)" />
+                <text x="206" y="26" text-anchor="middle" fill="#38bdf8" font-size="10" font-weight="600">New 16B Salt</text>
+                <text x="206" y="39" text-anchor="middle" fill="#94a3b8" font-size="8.5">Argon2id Push</text>
+                <path class="svg-flow-line" d="M268 28 H316" stroke="#34d399" stroke-width="1.8" stroke-dasharray="5 5" />
+                <circle class="svg-packet-sm svg-packet--delay" cx="292" cy="28" r="3" fill="#34d399" />
+                <rect x="320" y="10" width="96" height="36" rx="8" stroke="#34d399" fill="rgba(52,211,153,0.08)" />
+                <text x="368" y="32" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">Re-Sealed</text>
+              </svg>
+            </div>
+
+            <form id="change-password-form" class="form form--narrow">
+              <div class="field">
+                <label for="cur-password">Current Password</label>
+                <input id="cur-password" type="password" required />
+              </div>
+              <div class="field">
+                <label for="new-password">New Password (min 6 characters)</label>
+                <input id="new-password" type="password" minlength="6" required />
+              </div>
+              <div class="field">
+                <label for="confirm-new-password">Confirm New Password</label>
+                <input id="confirm-new-password" type="password" minlength="6" required />
+              </div>
+              <button class="btn btn--primary" type="submit">Update Password &amp; Re-Encrypt Vault</button>
+            </form>
+          </div>
+        </div>
+      </section>
+
+      <!-- =====================================================
+           VIEW B: ABOUT SOFTWARE (IN-DEPTH CRYPTO & AUTH) + DEVELOPER
+           ===================================================== -->
+      <section id="view-about" class="panel is-hidden animate-enter">
+        <div class="panel__header">
+          <div>
+            <h2>About Secure Student Vault</h2>
+            <p class="muted">In-depth encryption, authentication, key lifecycle, and developer profile.</p>
+          </div>
+        </div>
+
+        <!-- Live Animated End-to-End Cryptographic Architecture Diagram -->
+        <div class="pipeline-card">
+          <div class="pipeline-card__text">
+            <h3>End-to-End Cryptographic Pipeline</h3>
+            <p class="muted small">
+              Powered exclusively by <strong>libsodium</strong>. No custom ciphers, no `rand()`, and zero plaintext keys or filenames on disk.
+            </p>
+          </div>
+          <svg class="pipeline-svg" viewBox="0 0 420 92" fill="none" aria-hidden="true">
+            <rect x="6" y="18" width="92" height="56" rx="10" stroke="rgba(148,163,184,0.35)" stroke-width="1.3" fill="rgba(15,23,42,0.7)" />
+            <text x="52" y="42" text-anchor="middle" fill="#f1f5f9" font-size="10.5" font-weight="600">Password</text>
+            <text x="52" y="57" text-anchor="middle" fill="#94a3b8" font-size="8.5">+ 16B Salt</text>
+
+            <path class="svg-flow-line" d="M102 46 H148" stroke="#38bdf8" stroke-width="2" stroke-dasharray="6 6" />
+            <circle class="svg-packet" cx="125" cy="46" r="3.5" fill="#38bdf8" />
+
+            <rect x="152" y="14" width="110" height="64" rx="12" stroke="#38bdf8" stroke-width="1.5" fill="rgba(56,189,248,0.08)" />
+            <text x="207" y="38" text-anchor="middle" fill="#38bdf8" font-size="10.5" font-weight="600">Argon2id KDF</text>
+            <text x="207" y="53" text-anchor="middle" fill="#cbd5e1" font-size="8.5">256-bit RAM Key</text>
+            <text x="207" y="66" text-anchor="middle" fill="#94a3b8" font-size="8">sodium_memzero()</text>
+
+            <path class="svg-flow-line" d="M266 46 H312" stroke="#34d399" stroke-width="2" stroke-dasharray="6 6" />
+            <circle class="svg-packet svg-packet--delay" cx="289" cy="46" r="3.5" fill="#34d399" />
+
+            <rect x="316" y="14" width="98" height="64" rx="11" stroke="#34d399" stroke-width="1.4" fill="rgba(52,211,153,0.08)" />
+            <text x="365" y="37" text-anchor="middle" fill="#34d399" font-size="10" font-weight="600">AEAD Sealed</text>
+            <text x="365" y="52" text-anchor="middle" fill="#cbd5e1" font-size="8.5">.vlt + .meta</text>
+            <text x="365" y="65" text-anchor="middle" fill="#94a3b8" font-size="8">+ activity.enc</text>
+          </svg>
+        </div>
+
+        <div class="about-grid">
+          <article class="about-card">
+            <div class="about-card__head">
+              <svg class="about-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <polygon class="svg-orbit" points="24,4 42,14 42,34 24,44 6,34 6,14" stroke="#38bdf8" stroke-width="1.5" />
+                <polygon class="svg-orbit-rev" points="24,11 35,17.5 35,30.5 24,37 13,30.5 13,17.5" stroke="#6366f1" stroke-width="1.3" />
+                <circle class="svg-pulse-dot" cx="24" cy="24" r="3" fill="#38bdf8" />
+              </svg>
+              <div>
+                <h3>Authentication &amp; Key Derivation</h3>
+                <span class="muted small">Argon2id v1.3 (Memory-Hard KDF)</span>
+              </div>
+            </div>
+            <ul class="about-list">
+              <li><strong>Login Verification:</strong> Passwords are hashed and verified with <code>crypto_pwhash_str()</code> and <code>crypto_pwhash_str_verify()</code> using Argon2id interactive work factors.</li>
+              <li><strong>Encryption Key Derivation:</strong> At login, a 256-bit (<code>32-byte</code>) vault key is derived via <code>crypto_pwhash()</code> (`crypto_pwhash_ALG_ARGON2ID13`) from your password and a unique 16-byte random salt generated via <code>randombytes_buf()</code>.</li>
+              <li><strong>Non-Secret Parameters Stored:</strong> Only <code>VAULT_SALT</code>, <code>KDF_OPSLIMIT</code>, <code>KDF_MEMLIMIT</code>, and <code>KDF_ALG</code> are saved in <code>credentials.usr</code>—never your password or derived key.</li>
+              <li><strong>Memory Wiping:</strong> Plaintext passwords, derived keys, and decrypted buffers are cleared from RAM via <code>sodium_memzero()</code> immediately after use and on logout.</li>
+            </ul>
+          </article>
+
+          <article class="about-card">
+            <div class="about-card__head">
+              <svg class="about-svg" viewBox="0 0 48 48" fill="none" aria-hidden="true">
+                <rect class="svg-draw" x="10" y="10" width="28" height="28" rx="7" stroke="#34d399" stroke-width="1.6" />
+                <path class="svg-draw" d="M18 24l4 4 8-8" stroke="#38bdf8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" />
+              </svg>
+              <div>
+                <h3>Authenticated Chunked Encryption</h3>
+                <span class="muted small">XChaCha20-Poly1305 Secretstream</span>
+              </div>
+            </div>
+            <ul class="about-list">
+              <li><strong>Stream Cipher + AEAD:</strong> Files are encrypted in 16 KB chunks using <code>crypto_secretstream_xchacha20poly1305_init_push()</code> and <code>_push()</code> with a 24-byte random stream header.</li>
+              <li><strong>Strict Tamper Detection:</strong> Decryption checks every chunk's Poly1305 MAC and enforces <code>TAG_FINAL</code> at exact EOF—rejecting altered, truncated, or extended files.</li>
+              <li><strong>Zero-Leak Disk Layout:</strong> Stored files use random 128-bit hex names (<code>*.vlt</code>); file metadata (<code>*.meta</code>) and activity history (<code>activity.enc</code>) are also AEAD-encrypted.</li>
+              <li><strong>Password Rotation:</strong> Changing your password generates a fresh 16-byte salt, derives a new key, and streams chunk-by-chunk re-encryption (<code>reEncryptFile()</code>) without writing plaintext to disk.</li>
+            </ul>
+          </article>
+        </div>
+
+        <article class="about-card about-card--full">
+          <div class="about-card__head">
+            <div class="avatar-badge">MI</div>
+            <div>
+              <h3>M. Ibrahim — Developer Profile</h3>
+              <span class="muted small">Object-Oriented Programming &amp; Applied Cryptography Project</span>
+            </div>
+          </div>
+          <p class="about-text">
+            Built with a clean, beginner-friendly OOP C++17 backend (Encapsulation, Abstraction, Inheritance, Polymorphism via <code>FileProcessor</code>, and Composition) separated cleanly from the animated HTML/SCSS/JS web interface.
+          </p>
+          <div class="dev-meta dev-meta--grid">
+            <div class="dev-meta__row">
+              <span class="muted">Active Account</span>
+              <strong id="about-active-user">-</strong>
+            </div>
+            <div class="dev-meta__row">
+              <span class="muted">Account Created</span>
+              <strong id="about-reg-date">-</strong>
+            </div>
+            <div class="dev-meta__row">
+              <span class="muted">Technology Stack</span>
+              <strong>C++17 • libsodium • zlib • Winsock2 • SCSS/JS</strong>
+            </div>
+            <div class="dev-meta__row">
+              <span class="muted">Supported Formats</span>
+              <strong>41 Extensions across 8 Categories</strong>
+            </div>
+          </div>
+        </article>
+      </section>
+    </main>
+  </div>
+
+  <!-- =========================================================
+       MODAL: IN-PROGRAM FILE PREVIEW
+       ========================================================= -->
+  <div id="preview-modal" class="modal is-hidden" role="dialog" aria-modal="true">
+    <div id="modal-backdrop" class="modal__backdrop"></div>
+    <div class="modal__dialog">
+      <div class="modal__header">
+        <div>
+          <h3 id="preview-title">File Preview</h3>
+          <p id="preview-subtitle" class="muted small"></p>
+        </div>
+        <div class="modal__actions">
+          <button id="preview-mode-toggle" class="btn btn--ghost btn--sm is-hidden" type="button">Text View</button>
+          <a id="preview-open-tab" class="btn btn--ghost btn--sm is-hidden" target="_blank" rel="noopener">Open in Tab</a>
+          <button id="preview-close-btn" class="btn btn--ghost" type="button">Close</button>
+        </div>
+      </div>
+      <div id="preview-body" class="modal__body"></div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: SHARE WITH APP (Works for ALL 41 File Types)
+       ========================================================= -->
+  <div id="share-modal" class="modal is-hidden" role="dialog" aria-modal="true">
+    <div id="share-backdrop" class="modal__backdrop"></div>
+    <div class="modal__dialog modal__dialog--sm">
+      <div class="modal__header">
+        <h3>Share with App</h3>
+        <button id="share-close-btn" class="btn btn--ghost btn--sm" type="button">Close</button>
+      </div>
+      <div class="modal__body share-modal-body">
+        <div class="share-modal-svg-wrap" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none">
+            <circle class="svg-orbit" cx="32" cy="32" r="28" stroke="#38bdf8" stroke-width="1.3" stroke-dasharray="5 5" opacity="0.55" />
+            <circle class="svg-pulse-dot" cx="44" cy="20" r="4.5" stroke="#34d399" stroke-width="2" />
+            <circle class="svg-pulse-dot" cx="20" cy="32" r="4.5" stroke="#38bdf8" stroke-width="2" />
+            <circle class="svg-pulse-dot" cx="44" cy="44" r="4.5" stroke="#34d399" stroke-width="2" />
+            <path class="svg-draw" d="M24 30l16-8M24 34l16 8" stroke="#f1f5f9" stroke-width="2" stroke-linecap="round" />
+          </svg>
+        </div>
+        <strong id="share-file-name">filename</strong>
+        <p id="share-status-msg" class="muted small"></p>
+        <div class="share-modal-actions">
+          <button id="share-reveal-btn" class="btn btn--primary btn--full" type="button">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M3 7a2 2 0 0 1 2-2h4l2 2h8a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V7z"></path>
+            </svg>
+            <span>Open File in Explorer (Drag to Any App)</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- =========================================================
+       MODAL: CONFIRMATION (Delete)
+       ========================================================= -->
+  <div id="confirm-modal" class="modal is-hidden" role="dialog" aria-modal="true">
+    <div id="confirm-backdrop" class="modal__backdrop"></div>
+    <div class="modal__dialog modal__dialog--sm">
+      <div class="modal__header">
+        <h3 id="confirm-title">Confirm Action</h3>
+      </div>
+      <div class="modal__body">
+        <div id="confirm-message" class="warning-box"></div>
+      </div>
+      <div class="modal__footer">
+        <button id="confirm-cancel-btn" class="btn btn--ghost" type="button">Cancel</button>
+        <button id="confirm-ok-btn" class="btn btn--danger" type="button">Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="/js/app.js"></script>
+</body>
+</html>
