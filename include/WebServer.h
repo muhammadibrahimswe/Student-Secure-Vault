@@ -44,7 +44,7 @@ private:
 
 public:
     WebServer(SecureStudentVault& backendRef,
-              const std::string& frontendPath = "./Docs",
+              const std::string& frontendPath = "./docs",
               int listenPort = 8080);
 
     bool start();
