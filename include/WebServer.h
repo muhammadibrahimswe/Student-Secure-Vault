@@ -3,7 +3,7 @@
 // WebServer.h — Minimal localhost HTTP server for the Web UI
 //
 // OOP Concept: ENCAPSULATION & SEPARATION OF CONCERNS
-// Serves the separate HTML/CSS/JS frontend from ./frontend and
+// Serves the separate HTML/CSS/JS frontend from ./Docs and
 // bridges HTTP requests to the pure-logic SecureStudentVault
 // backend. Zero console UI formatting exists in backend classes.
 // ================================================================
@@ -44,7 +44,7 @@ private:
 
 public:
     WebServer(SecureStudentVault& backendRef,
-              const std::string& frontendPath = "./frontend",
+              const std::string& frontendPath = "./Docs",
               int listenPort = 8080);
 
     bool start();

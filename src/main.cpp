@@ -38,7 +38,7 @@ int main(int argc, char* argv[]) {
 
     try {
         SecureStudentVault backend(".");
-        WebServer server(backend, "./frontend", port);
+        WebServer server(backend, "./Docs", port);
 
         if (openBrowser) {
             string url = "http://127.0.0.1:" + to_string(server.getPort());
