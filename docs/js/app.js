@@ -1031,10 +1031,7 @@ function setupCategoriesAndSecurity() {
 }
 
 // ── Boot Application ────────────────────────────────────────
-window.addEventListener("DOMContentLoaded", async () => {
-
-  document.getElementById("dashboard-view").classList.remove("is-hidden")
-  
+window.addEventListener("DOMContentLoaded", async () => {  
   //setupAuthTabs();
   setupNavigation();
   setupShareDropdown();
@@ -1051,4 +1048,19 @@ window.addEventListener("DOMContentLoaded", async () => {
   } catch {
     // Stay on login view if session check fails
   } */
+
+  // Show dashboard directly
+  const dashboard = document.getElementById("dashboard-view");
+  const auth = document.getElementById("auth-view");
+
+  if (auth) {
+    auth.classList.add("is-hidden");
+  }
+
+  if (dashboard) {
+    dashboard.classList.remove("is-hidden");
+  }
+
+  // Default dashboard tab
+  switchDashTab("files");
 });
