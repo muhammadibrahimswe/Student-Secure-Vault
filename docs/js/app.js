@@ -1040,12 +1040,12 @@ window.addEventListener("DOMContentLoaded", async () => {
   setupModal();
   setupCategoriesAndSecurity();
 
-  try {
+  /*try {
     const session = await fetch("/api/session").then((r) => r.json());
     if (session.loggedIn) {
       enterDashboard(session);
     }
   } catch {
     // Stay on login view if session check fails
-  }
+  } */
 });
