@@ -1032,7 +1032,7 @@ function setupCategoriesAndSecurity() {
 
 // ── Boot Application ────────────────────────────────────────
 window.addEventListener("DOMContentLoaded", async () => {
-  setupAuthTabs();
+  //setupAuthTabs();
   setupNavigation();
   setupShareDropdown();
   setupSearch();
