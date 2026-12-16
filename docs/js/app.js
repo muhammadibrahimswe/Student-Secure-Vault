@@ -185,6 +185,7 @@ function showConfirmModal(title, message, okLabel = "Proceed") {
 }
 
 // ── Auth Screen Logic ───────────────────────────────────────
+/*
 function setupAuthTabs() {
   const tabBtns = document.querySelectorAll("[data-auth-tab]");
   const loginForm = document.getElementById("login-form");
@@ -249,6 +250,7 @@ function setupAuthTabs() {
     }
   });
 }
+*/
 
 // ── Sidebar Navigation (Dashboard & About) + Horizontal Dashboard Stage ─
 function switchView(viewName) {
