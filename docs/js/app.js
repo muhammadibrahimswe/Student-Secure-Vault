@@ -1032,6 +1032,9 @@ function setupCategoriesAndSecurity() {
 
 // ── Boot Application ────────────────────────────────────────
 window.addEventListener("DOMContentLoaded", async () => {
+
+  document.getElementById("dashboard-view").classList.remove("is-hidden")
+  
   //setupAuthTabs();
   setupNavigation();
   setupShareDropdown();
